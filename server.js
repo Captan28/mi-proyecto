@@ -12,7 +12,7 @@ app.use(express.static(path.join(__dirname)));
 // Tu API Key desde variable de entorno
 const API_KEY = process.env.ANTHROPIC_AUTH_TOKEN;
 
-// Endpoint para recibir mensajes
+// Endpoint para recibir mensajes del chat
 app.post("/chat", async (req, res) => {
   const userMessage = req.body.message;
 
@@ -21,9 +21,7 @@ app.post("/chat", async (req, res) => {
       "https://openrouter.ai/api/v1/chat/completions",
       {
         model: "openrouter/free",
-        messages: [
-          { role: "user", content: userMessage }
-        ]
+        messages: [{ role: "user", content: userMessage }]
       },
       {
         headers: {
@@ -41,6 +39,11 @@ app.post("/chat", async (req, res) => {
     console.error(error.response?.data || error.message);
     res.status(500).json({ error: "Error con la API" });
   }
+});
+
+// Endpoint ligero para mantener el servidor despierto
+app.get("/ping", (req, res) => {
+  res.send("Servidor activo 🚀");
 });
 
 // Servir la página principal
