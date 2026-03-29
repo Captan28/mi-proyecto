@@ -1,18 +1,18 @@
+// server.js
 const express = require("express");
 const axios = require("axios");
+const path = require("path");
 
 const app = express();
 app.use(express.json());
 
-// 🔐 TU API KEY (sin espacios)
+// Sirve archivos estáticos (index.html, CSS, JS)
+app.use(express.static(path.join(__dirname)));
+
+// Tu API Key desde variable de entorno
 const API_KEY = process.env.ANTHROPIC_AUTH_TOKEN;
 
-// Ruta para evitar que se duerma
-app.get("/", (req, res) => {
-  res.send("Servidor activo 🚀");
-});
-
-// Endpoint
+// Endpoint para recibir mensajes
 app.post("/chat", async (req, res) => {
   const userMessage = req.body.message;
 
@@ -38,16 +38,18 @@ app.post("/chat", async (req, res) => {
     });
 
   } catch (error) {
+    console.error(error.response?.data || error.message);
     res.status(500).json({ error: "Error con la API" });
   }
 });
 
-// 🔥 ESTE ES EL CAMBIO IMPORTANTE
-const PORT = process.env.PORT || 3000;
+// Servir la página principal
+app.get("/", (req, res) => {
+  res.sendFile(path.join(__dirname, "index.html"));
+});
 
+// Puerto de Render o local
+const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
   console.log("Servidor corriendo en puerto " + PORT);
-});
-app.get("/", (req, res) => {
-  res.send("Servidor activo 🚀");
 });
